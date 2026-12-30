@@ -105,22 +105,7 @@ flowchart LR
 
 ---
 
-## 5. Key Architectural Decisions (`ADR-01` – `ADR-08`)
-
-| ADR | Decision | Rejected Alternative(s) | Numeric Revisit Trigger |
-| --- | --- | --- | --- |
-| **ADR-01** | `.NET 10` Modular Monolith (`NetArchTest`-enforced) + isolated Python AI worker via Outbox → RabbitMQ | 12 K8s microservices; white-label SaaS; single Python monolith | Sustained primary PG CPU `> 65%` or peak burst `> 250 RPS` |
-| **ADR-02** | Optimistic version locking (`ETag` / `If-Match` → `HTTP 409` diff) + 30s Redis soft presence over SignalR | Hard pessimistic UI/row checkout locks; Last-Write-Wins | Enterprise demand for multi-agent CRDT co-authoring on one reply |
-| **ADR-03** | Narrow unpartitioned Postgres `inbound_message_dedupe` PK + Edge RFC 3834 loop-breaker + RabbitMQ priority lanes | 24h Redis TTL dedupe; partitioned `UNIQUE(..., created_at)`; Day-1 Kafka | Sustained throughput `> 5,000 events/sec` or `> 10` independent stream consumers |
-| **ADR-04** | Pause-aware `NodaTime` IANA SLA engine with immutable `sla_policy_snapshot` + partial-index `SKIP LOCKED` sweeper | External Temporal cluster for SLA timers; dynamic on-read SLA recomputation | Active open tickets `> 5M` or sweeper CPU `> 10%` |
-| **ADR-05** | Cascaded AI ladder: Rules → `12 ms` CPU ONNX (`>=55%` skip) → Hybrid BM25+Qdrant RRF → Prefix-cached frontier LLM (`<300 ms` circuit breaker) | Frontier LLM on every message (`15x` cost); dense-only vector search (misses exact error codes) | Monthly variable LLM API spend `> $3,500/mo` → fine-tune quantized 8B–14B SLM |
-| **ADR-06** | PG16 `FORCE RLS` + `SET LOCAL app.tenant_id` (`NOBYPASSRLS`) + `visibility='INTERNAL'` wall + pre-filtered Qdrant + in-memory DLP + zero-credential AI | App `.Where()` discipline alone; session-scoped `SET` behind PgBouncer; RAG post-filtering; prompt-only safety | High volume of raw payment-card screenshots → isolated PCI Ingress VPC |
-| **ADR-07** | 3 PgBouncer pools (`Core OLTP 2s`, `AI RO 5s / 25%`, `SLA Sweeper 30s / 4 conns`) + Debezium WAL CDC → Iceberg + monthly `ticket_messages` partitions | Direct BI queries on OLTP primary; dual-writes from C# controllers | Full-text admin search `> 30%` primary CPU → dedicated read replica |
-| **ADR-08** | Geo-pinned single-writer regional cells (`us-east-1`, `eu-central-1` + intra-EU DR `eu-west-1`) + zero-PII Global Directory + monotonic `routing_epoch` cutover | Active-active US⇄EU Postgres (GDPR violation + split-brain); global horizontal sharding | Whale tenant `> 15%` cell load → dedicated siloed DB cell |
-
----
-
-## 6. Falsifiable Non-Functional Requirements & Verification Gates
+## 5. Falsifiable Non-Functional Requirements & Verification Gates
 
 | NFR | Target Metric | Verification Test |
 | --- | --- | --- |
@@ -135,7 +120,7 @@ flowchart LR
 
 ---
 
-## 7. Explicit Non-Goals (Day 1)
+## 6. Explicit Non-Goals (Day 1)
 
 1. **No custom SIP/WebRTC voice PBX stack in v1:** Integrate Twilio/Aircall webhooks as external call-log tickets instead.
 2. **No fully autonomous unreviewed monetary or account mutations:** Refunds, credits, and cancellations above Tier-0 FAQ deflection always require deterministic `.NET` policy checks and human agent approval.
@@ -143,11 +128,11 @@ flowchart LR
 
 ---
 
-## 8. Planned Repository Layout
+## 7. Planned Repository Layout
 
 ```text
 resolve-desk/
-├── README.md                        # System thesis, 6-plane topology, TCO, ADRs & NFR summary
+├── README.md                        # System thesis, 6-plane topology, TCO & NFR summary
 ├── AGENTS.md                        # <150-line SDD constitution, pre-code gate, forbidden zones & verify loop
 ├── docs/
 │   └── use-cases.md                 # UC-01..UC-08, worked walkthroughs, degradation matrix & full traceability
@@ -161,7 +146,7 @@ resolve-desk/
 
 ---
 
-## 9. Documentation
+## 8. Documentation
 
 - **[`AGENTS.md`](AGENTS.md)** — Engineering constitution for humans and AI coding agents: 4-question pre-code gate, hard `.NET`/Python/Postgres boundaries, `T0`/`T1`/`T2` autonomy tiers, locked invariant zone, and target verification commands.
 - **[`docs/use-cases.md`](docs/use-cases.md)** — Complete specification of all 8 end-to-end use cases (`UC-01`–`UC-08`) with concrete production walkthroughs, Ticket FSM & AI Proposal lifecycles, capability roadmap (`CAP-01`–`CAP-10`), dependency failure degradation matrix, and the full `REQ → UC → CON → CHR → NFR → ADR → TST` traceability matrix.

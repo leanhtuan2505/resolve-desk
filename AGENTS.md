@@ -6,7 +6,7 @@
 
 | Question | File |
 | --- | --- |
-| System thesis, 6 planes, TCO, `ADR-01`–`ADR-08`, `NFR-01`–`NFR-08` | [`README.md`](README.md) |
+| System thesis, 6 planes, TCO, `NFR-01`–`NFR-08` | [`README.md`](README.md) |
 | `UC-01`–`UC-08`, `CAP-01`–`CAP-10`, lifecycles, degradation & traceability | [`docs/use-cases.md`](docs/use-cases.md) |
 
 ---
